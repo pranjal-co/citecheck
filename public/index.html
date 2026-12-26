@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiteCheck — RAG Hallucination Detector &amp; Fact Verifier</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">CC</div>
+        <div>
+          <h1>CiteCheck</h1>
+          <p>Sentence-Level RAG Fact Verifier &amp; Hallucination Detector</p>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="qa">Fact-Check Q&amp;A</button>
+        <button class="tab-btn" data-tab="docs">Knowledge Base (<span id="doc-count">0</span>)</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: FACT-CHECK Q&A -->
+    <section id="tab-qa" class="tab-panel active">
+      <form id="ask-form" class="ask-card">
+        <div class="ask-row">
+          <input
+            id="query-input"
+            type="text"
+            placeholder="Ask a question across your documents..."
+            required
+          />
+          <button type="submit" id="ask-btn">Ask &amp; Verify</button>
+        </div>
+
+        <div class="controls-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="sim-hallucination" />
+            <span><strong>Demo Mode:</strong> Inject 1 fake hallucinated claim to test Red detector</span>
+          </label>
+          <div class="demo-chips">
+            <button type="button" class="chip" data-q="What are the annual paid leave days and health insurance coverage?">Leave &amp; Insurance</button>
+            <button type="button" class="chip" data-q="What is the containment protocol for SEC-409?">SEC-409 Protocol</button>
+            <button type="button" class="chip" data-q="What is the minimum CGPA and PPO package for interns?">Placement &amp; PPO</button>
+            <button type="button" class="chip" data-q="What is the company rocket launch schedule for Mars?">Out-of-Scope Test</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="result-area" class="result-grid hidden">
+        <!-- Left: Sentence-by-Sentence Verified Answer -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Verified Answer Breakdown</h2>
+            <div id="score-pill" class="score-pill">-</div>
+          </div>
+          <div id="summary-bar" class="summary-bar"></div>
+          <div id="claims-list" class="claims-list"></div>
+        </div>
+
+        <!-- Right: Retrieved Evidence Chunks -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Retrieved Evidence Sources</h2>
+            <span class="hint">Click any claim on the left to highlight proof</span>
+          </div>
+          <div id="sources-list" class="sources-list"></div>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-card">
+        <h3>How CiteCheck Works</h3>
+        <p>
+          1. Retrieves Top-K chunks using <strong>Hybrid Search (BM25 + Vector Cosine + RRF)</strong>.<br />
+          2. Generates an answer, then splits it <strong>sentence by sentence</strong>.<br />
+          3. Verifies numbers, codes, and semantics against retrieved chunks:
+          <span class="tag green">SUPPORTED</span>
+          <span class="tag yellow">PARTIAL</span>
+          <span class="tag red">UNSUPPORTED (Hallucination)</span>.
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 2: KNOWLEDGE BASE -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="docs-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Indexed Documents</h2>
+          </div>
+          <div id="docs-list" class="docs-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Add Document to Knowledge Base</h2>
+          <form id="doc-form" class="doc-form">
+            <label>
+              Document Title
+              <input type="text" id="doc-title" placeholder="e.g., Travel Expense Policy" required />
+            </label>
+            <label>
+              Load .txt / .md File (optional)
+              <input type="file" id="doc-file" accept=".txt,.md" />
+            </label>
+            <label>
+              Document Content
+              <textarea id="doc-content" rows="8" placeholder="# Section&#10;Paste document text here..." required></textarea>
+            </label>
+            <button type="submit">Chunk &amp; Index Document</button>
+            <div id="doc-status" class="hint"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
